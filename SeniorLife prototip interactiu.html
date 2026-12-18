@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SeniorLife prototip interactiu</title>
+<meta name="claude:search" content="Prototip interactiu de l'aplicació SeniorLife amb tres pantalles connectades: la tauleta de la persona gran, el mòbil del familiar i el panell web del personal mèdic. Es pot fer una videotrucada, completar el registre mèdic, simular mesures d'un wearable que generen alertes i desactivar paràmetres de monitoratge. Funciona com una demo clicable o maqueta d'app.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121214);--ink:light-dark(#1b1b1f,#ecebea);--soft:light-dark(#5b5d66,#b4b3b0);--line:light-dark(#e3e1dd,#2c2c30);--coral:#c8431f;--coral2:#e4572e;--blue:#2f5b8a;--blush:#fde7df;--ok:#1f7a4d;--app:#ffffff;--appink:#1b1b1f;--panel:light-dark(#f6f5f3,#1c1c20)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 'Nunito',Verdana,sans-serif;overflow-x:clip}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.band{padding-block:clamp(20px,3vw,40px);padding-inline:max(4vw,16px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header.band{background:var(--coral);color:#fff;padding-bottom:28px}
+header h1{font-size:clamp(30px,4vw,46px);line-height:1.05;margin:0 0 8px;font-weight:800}
+header .sub{margin:0 0 20px;max-width:70ch;font-size:17px;color:#fff}
+.ctrl{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px}
+@media(max-width:900px){.ctrl{grid-template-columns:minmax(0,1fr)}}
+.box{background:rgba(255,255,255,.12);border-radius:16px;padding:16px 18px}
+.box h2{font-size:18px;margin:0 0 8px}
+.box ol{margin:0;padding-left:22px}.box li{margin:4px 0}
+.sim{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.sim button,.reset{min-height:44px;border:0;border-radius:12px;padding:8px 14px;background:#fff;color:#7a2810;font-weight:700}
+.sim button[disabled]{opacity:.55;cursor:not-allowed}
+.sim .crit{background:#3a0f05;color:#fff}
+.reset{background:transparent;color:#fff;border:2px solid #fff;margin-top:12px}
+.note{font-size:14px;opacity:.95;margin:8px 0 0}
+</style>
+<header class="band">
+<h1>SeniorLife · prototip interactiu</h1>
+<p class="sub">Les tres pantalles estan connectades: el que fas a la tauleta de la Rosa arriba al mòbil de l'Antonio i al panell de la Dra. Puig, i el registre de sota explica què fa el sistema a cada pas.</p>
+<div class="ctrl">
+<div class="box">
+<h2>Guió de la demo</h2>
+<ol>
+<li><b>Videotrucada (CU01).</b> A la tauleta, toca «Trucar a l'Antonio» i accepta-la al mòbil.</li>
+<li><b>Registre mèdic (CU05).</b> «La meva salut»: consentiment, formulari, medicació i data. Després, valida'l al panell del metge.</li>
+<li><b>Alerta (CU14).</b> Amb el simulador, envia una mesura fora de llindars i una de crítica.</li>
+<li><b>Privacitat (CU09 i CU10).</b> «Qui em cuida»: desactiva la freqüència cardíaca i torna a enviar una mesura.</li>
+</ol>
+<button class="reset" id="reset">Reiniciar la demo</button>
+</div>
+<div class="box">
+<h2>Simulador del wearable</h2>
+<p class="note" id="simnote">Primer cal activar el perfil mèdic de la Rosa (passos 2 del guió).</p>
+<div class="sim" id="sim">
+<button data-m="fc:78">Freqüència normal · 78 bpm</button>
+<button data-m="fc:124">Fora de llindars · 124 bpm</button>
+<button data-m="fc:168" class="crit">Crítica · 168 bpm</button>
+<button data-m="ox:88">Oxigen baix · 88 %</button>
+</div>
+<p class="note">Persones i dades d'exemple, inventades per a la demo.</p>
+</div>
+</div>
+</header>
+
+<style>
+.stage{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,.85fr) minmax(0,1.25fr);gap:28px;align-items:start}
+@media(max-width:1200px){.stage{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}.web{grid-column:1/-1}}
+@media(max-width:760px){.stage{grid-template-columns:minmax(0,1fr)}}
+.who{font-size:15px;color:var(--soft);margin:0 0 8px;font-weight:700}
+.dev{background:#1b1b1f;border-radius:30px;padding:14px;box-shadow:0 18px 40px -20px rgba(0,0,0,.5)}
+.scr{background:var(--app);color:var(--appink);border-radius:18px;overflow:hidden;position:relative;display:flex;flex-direction:column}
+.tab .scr{min-height:600px}
+.phone{max-width:380px;border-radius:40px;padding:12px}
+.phone .scr{border-radius:30px;height:640px}
+.phone .f{overflow-y:auto}
+.web .dev{border-radius:14px;padding:0;background:#d9d6d0}
+.web .bar{display:flex;gap:6px;padding:10px 12px;align-items:center}
+.web .bar i{width:11px;height:11px;border-radius:50%;background:#b9b5ae}
+.web .bar span{flex:1;background:#fff;border-radius:6px;font-size:13px;padding:3px 10px;color:#5b5d66;margin-left:8px}
+.web .scr{border-radius:0 0 14px 14px;min-height:560px}
+</style>
+<main class="band">
+<div class="stage">
+<section class="tab"><p class="who">Tauleta Android · Rosa Vidal, 78 anys</p><div class="dev"><div class="scr" id="eld" aria-live="polite"></div></div></section>
+<section><p class="who">Mòbil · Antonio, el seu fill</p><div class="dev phone"><div class="scr" id="fam" aria-live="polite"></div></div></section>
+<section class="web"><p class="who">Web · Dra. Laia Puig, metgessa</p><div class="dev"><div class="bar"><i></i><i></i><i></i><span>pro.seniorlife.cat</span></div><div class="scr" id="doc" aria-live="polite"></div></div></section>
+</div>
+</main>
+
+<style>
+/* tauleta de la persona gran: tot gran */
+.e{padding:24px;font-size:22px;flex:1;display:flex;flex-direction:column;gap:18px}
+.e h3{font-size:32px;line-height:1.1;margin:0}
+.e p{margin:0}
+.etop{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.back{min-height:56px;border:2px solid #1b1b1f;background:#fff;border-radius:16px;padding:6px 18px;font-weight:800;font-size:20px}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;flex:1}
+.tile{border:0;border-radius:24px;padding:20px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;gap:12px;font-size:26px;font-weight:800;text-align:left;min-height:150px;color:#fff}
+.tile svg{width:52px;height:52px}
+.t1{background:var(--coral)}.t2{background:var(--blue)}.t3{background:#7a2e58}.t4{background:#2c4a3e}
+.pill{background:var(--blush);border-radius:16px;padding:12px 16px;font-size:20px}
+.alertb{background:#fff1c2;border:3px solid #b07a00;border-radius:16px;padding:14px 16px;font-size:20px;font-weight:700}
+.big{min-height:72px;border:0;border-radius:20px;font-size:24px;font-weight:800;padding:10px 20px;background:var(--coral);color:#fff;width:100%}
+.big.alt{background:#fff;color:#1b1b1f;border:3px solid #1b1b1f}
+.big.dark{background:#1b1b1f}
+.row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.chk{display:flex;align-items:center;gap:14px;border:3px solid #d8d5d0;border-radius:18px;padding:12px 16px;font-size:22px;font-weight:700;min-height:64px;background:#fff;width:100%;text-align:left}
+.chk[aria-pressed=true]{border-color:var(--coral);background:var(--blush)}
+.chk b{width:30px;height:30px;border-radius:8px;border:3px solid #1b1b1f;flex:none;display:grid;place-items:center;font-size:20px}
+.chk[aria-pressed=true] b::after{content:"";width:14px;height:8px;border-left:4px solid #1b1b1f;border-bottom:4px solid #1b1b1f;transform:rotate(-45deg) translate(1px,-2px)}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.vc{border-radius:18px;padding:14px 16px;background:#f3f1ee}
+.vc .n{font-size:17px;color:#5b5d66;font-weight:700}
+.vc .v{font-size:32px;font-weight:800;line-height:1.1}
+.vc .s{font-size:16px;font-weight:700}
+.vc.bad{background:#fde3dc}.vc.bad .s{color:#a3301a}
+.vc.off{background:#ecebe8;color:#77777c}
+.okc{color:var(--ok)}
+.callv{flex:1;background:#24262c;border-radius:20px;display:grid;place-items:center;color:#fff;text-align:center;padding:20px;gap:10px}
+.av{width:120px;height:120px;border-radius:50%;background:var(--blue);display:grid;place-items:center;font-size:44px;font-weight:800;color:#fff;margin:auto}
+.bub{max-width:80%;padding:10px 14px;border-radius:18px;font-size:20px}
+.bub.me{align-self:flex-end;background:var(--blush)}.bub.yo{align-self:flex-start;background:#eceae6}
+.chat{display:flex;flex-direction:column;gap:10px;flex:1;overflow:auto;max-height:300px}
+.plist{display:flex;flex-direction:column;gap:12px}
+.pi{display:flex;justify-content:space-between;align-items:center;gap:12px;border:3px solid #e3e1dd;border-radius:18px;padding:12px 16px}
+.pi .t{font-weight:800;font-size:21px}.pi .d{font-size:17px;color:#5b5d66}
+.pi button{min-height:56px;border-radius:14px;border:0;padding:6px 14px;font-weight:800;font-size:18px;background:#1b1b1f;color:#fff;flex:none}
+.pi button.on{background:#fff;color:#1b1b1f;border:3px solid #1b1b1f}
+.dlg{position:absolute;inset:0;background:rgba(27,27,31,.55);display:grid;place-items:center;padding:24px}
+.dlg div{background:#fff;border-radius:24px;padding:24px;display:flex;flex-direction:column;gap:16px;max-width:520px}
+</style>
+
+<style>
+/* mòbil del familiar */
+.f{padding:16px;font-size:16px;flex:1;display:flex;flex-direction:column;gap:12px}
+.fh{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:17px}
+.ftabs{display:flex;gap:6px;background:#f0eeeb;border-radius:12px;padding:4px}
+.ftabs button{flex:1;min-height:40px;border:0;border-radius:9px;background:transparent;font-weight:700}
+.ftabs button[aria-selected=true]{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.fv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.fv div{background:#f3f1ee;border-radius:12px;padding:8px 10px}
+.fv b{display:block;font-size:20px}.fv span{font-size:13px;color:#5b5d66}
+.fv .bad{background:#fde3dc}.fv .off{color:#77777c}
+.nt{border-radius:12px;padding:10px 12px;background:#f3f1ee;font-size:14px}
+.nt.al{background:#fde3dc;border-left:5px solid #a3301a}
+.nt.cr{background:#3a0f05;color:#fff;border-left:5px solid #ff8a65}
+.nt small{display:block;color:inherit;opacity:.8}
+.ring{position:absolute;inset:0;background:#24262c;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center}
+.ring .btns{display:flex;gap:14px}
+.ring button{min-height:56px;border:0;border-radius:28px;padding:8px 22px;font-weight:800}
+.acc{background:#2fa36b;color:#fff}.rej{background:#d23b2b;color:#fff}
+.fchat{display:flex;flex-direction:column;gap:8px;flex:1}
+.fchat .bub{font-size:15px}
+.fsend{min-height:44px;border:0;border-radius:12px;background:var(--blue);color:#fff;font-weight:700}
+</style>
+
+<style>
+/* panell web del metge */
+.d{padding:18px 20px;font-size:15px;flex:1;display:flex;flex-direction:column;gap:14px}
+.dh{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e3e1dd;padding-bottom:10px;font-weight:800}
+.dc{border:1px solid #e3e1dd;border-radius:12px;padding:14px}
+.dc h4{margin:0 0 8px;font-size:16px}
+.db{min-height:40px;border:0;border-radius:10px;padding:6px 14px;font-weight:700;background:var(--blue);color:#fff}
+.db.sec{background:#fff;color:var(--blue);border:2px solid var(--blue)}
+.db.go{background:var(--ok)}
+.dtab{width:100%;border-collapse:collapse;font-size:14px}
+.dtab td,.dtab th{text-align:left;padding:6px 6px;border-bottom:1px solid #eeece8}
+.dtab input[type=number]{width:70px;font:inherit;font-size:16px;padding:2px 4px;border:1px solid #c9c6c0;border-radius:6px}
+.dtab input[type=checkbox]{width:20px;height:20px}
+.dacts{display:flex;flex-wrap:wrap;gap:8px}
+.tag{display:inline-block;border-radius:6px;padding:1px 8px;font-size:13px;font-weight:700;background:#e8eef5;color:var(--blue)}
+.tag.r{background:#fde3dc;color:#a3301a}
+.dnote{font-size:14px;color:#5b5d66}
+</style>
+
+<style>
+.logb{background:#1b1b1f;color:#ecebea}
+.logb h2{margin:0 0 4px;font-size:clamp(24px,3vw,34px);line-height:1.1}
+.logb p{margin:0 0 16px;color:#b4b3b0}
+#log{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;max-height:360px;overflow:auto}
+#log li{display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px;padding:8px 0;border-bottom:1px solid #333338}
+#log .cu{font-weight:800;color:#ff8a65}
+#log .empty{display:block;color:#b4b3b0}
+@media(max-width:600px){#log li{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band logb">
+<h2>Què fa el sistema</h2>
+<p>Cada acció queda aquí amb el cas d'ús i el pas de la DCUS al qual correspon.</p>
+<ol id="log" aria-live="polite"></ol>
+</section>
+
+<script>
+{
+const ICON = {
+  call:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="M16 10l6-3v10l-6-3"/></svg>',
+  msg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1.1-4.6A8 8 0 1 1 21 12z"/></svg>',
+  heart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 5.6a5.5 5.5 0 0 0-7.8 0L12 6.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l8.8 8.8 8.8-8.8a5.5 5.5 0 0 0 0-7.8z"/><path d="M3.5 12h4l2-3 3 6 2-3h6"/></svg>',
+  shield:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><circle cx="12" cy="10" r="2.5"/><path d="M8 16c1-2 2.5-3 4-3s3 1 4 3"/></svg>'
+};
+const SLOTS = ['Dimarts 22 de desembre · 10:00','Dimecres 23 de desembre · 12:30','Dilluns 28 de desembre · 9:30'];
+const MALS = ['Hipertensió','Diabetis','Artrosi','Problemes de cor','Insomni'];
+
+function fresh(){
+  return {
+    eld:'home', fam:'mare', doc:'llista',
+    reg:'none', mal:['Hipertensió'], hist:'', cita:null, needInfo:false, posoChanged:false,
+    meds:[{n:'Enalapril',d:'10 mg',p:'1 al matí'}],
+    params:[
+      {id:'fc',n:'Freqüència cardíaca',u:'bpm',min:50,max:110,v:72,mon:true,on:true},
+      {id:'ox',n:'Oxigen en sang',u:'%',min:92,max:100,v:97,mon:true,on:true},
+      {id:'tp',n:'Temperatura',u:'°C',min:35.5,max:37.8,v:36.6,mon:true,on:true},
+      {id:'ps',n:'Passos',u:'avui',v:3420,mon:true,on:true,free:true},
+      {id:'sn',n:'Son',u:'h aquesta nit',v:7.2,mon:true,on:true,free:true}
+    ],
+    contacts:{fam:true,urg:true}, since:null,
+    call:null, msgs:[{me:false,t:'Bon dia, mama! Com has dormit?'}],
+    famN:[], docN:[], alert:null, confirm:null, log:[]
+  };
+}
+let S = fresh();
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const now = () => { const d = new Date(); return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); };
+const P = id => S.params.find(p => p.id === id);
+const fmt = p => (p.id==='ps' ? p.v.toLocaleString('ca') : String(p.v).replace('.',','));
+const bad = p => !p.free && (p.v < p.min || p.v > p.max);
+function log(cu, t){ S.log.unshift({h:now(),cu,t}); }
+function famNote(t, k, small){ S.famN.unshift({t,k,small,h:now()}); }
+function docNote(t, k, small){ S.docN.unshift({t,k,small,h:now()}); }
+
+/* ---------- tauleta ---------- */
+function eTop(title){ return `<div class="etop"><h3>${title}</h3><button class="back" data-a="e:home">Inici</button></div>`; }
+function renderE(){
+  const e = S.eld; let h = '';
+  if (e === 'home') {
+    const m = S.meds[0];
+    h = `<div class="etop"><h3>Bon dia, Rosa</h3><span style="font-size:22px;font-weight:700">${now()}</span></div>`
+      + (S.alert ? `<p class="alertb">Hem avisat ${S.alert.who} perquè ${S.alert.what}.</p>` : `<p class="pill">Recordatori: ${esc(m.n)} ${esc(m.d)}, ${esc(m.p)}</p>`)
+      + `<div class="tiles">
+        <button class="tile t1" data-a="call">${ICON.call}Trucar a l'Antonio</button>
+        <button class="tile t2" data-a="e:msgs">${ICON.msg}Missatges</button>
+        <button class="tile t3" data-a="e:salut">${ICON.heart}La meva salut</button>
+        <button class="tile t4" data-a="e:qui">${ICON.shield}Qui em cuida</button></div>`;
+  } else if (e === 'call') {
+    const on = S.call && S.call.st === 'on';
+    h = `<div class="callv"><div><div class="av">A</div><p style="font-size:28px;font-weight:800;margin-top:14px">Antonio</p><p id="ctime">${on ? 'En trucada · '+ctime() : 'Trucant…'}</p></div></div>
+      <button class="big" style="background:#d23b2b" data-a="hang">Penjar</button>`;
+  } else if (e === 'msgs') {
+    h = eTop('Missatges amb l\'Antonio') + `<div class="chat">${S.msgs.map(m => `<p class="bub ${m.me?'me':'yo'}">${esc(m.t)}</p>`).join('')}</div>
+      <div class="row2"><button class="big" data-a="send:Estic bé, no pateixis.">Estic bé</button><button class="big alt" data-a="send:Truca'm quan puguis.">Truca'm</button></div>`;
+  } else if (e === 'salut') {
+    if (S.reg === 'none') h = eTop('La meva salut') + `<p>Si ho vols, la Dra. Puig podrà seguir la teva salut des de casa amb el rellotge.</p><p>Primer has d'omplir un formulari curt i triar un dia per parlar amb ella.</p><button class="big" data-a="e:r1">Activar el seguiment de salut</button>`;
+    else if (S.reg === 'pending') h = eTop('La meva salut') + `<p class="pill">Tens una videotrucada amb la Dra. Puig:<br><b>${esc(S.cita)}</b></p><p>Fins aleshores no seguim cap dada de salut.</p>`;
+    else h = eTop('La meva salut') + `<div class="cards">${S.params.map(p => !p.mon ? '' : !p.on ? `<div class="vc off"><div class="n">${p.n}</div><div class="v">Desactivat</div><div class="s">Ho has decidit tu</div></div>` : `<div class="vc ${bad(p)?'bad':''}"><div class="n">${p.n}</div><div class="v">${fmt(p)} <span style="font-size:18px">${p.u}</span></div><div class="s ${bad(p)?'':'okc'}">${p.free?'Registrat':bad(p)?'Fora del normal':'Normal'}</div></div>`).join('')}</div>
+      <p class="pill">Medicació: ${S.meds.map(m => `${esc(m.n)} ${esc(m.d)} (${esc(m.p)})`).join(' · ')}</p>`;
+  } else if (e === 'r1') {
+    h = eTop('Pas 1 de 4 · Permís') + `<p>Vols que la Dra. Puig i les persones que triïs vegin les dades del teu rellotge? Ho pots desactivar quan vulguis.</p>
+      <button class="big" data-a="consent">Sí, hi dono el meu permís</button><button class="big alt" data-a="noconsent">Ara no</button>`;
+  } else if (e === 'r2') {
+    h = eTop('Pas 2 de 4 · La meva salut') + `<p>Marca el que tinguis:</p><div class="row2">${MALS.map(m => `<button class="chk" aria-pressed="${S.mal.includes(m)}" data-a="mal:${m}"><b></b>${m}</button>`).join('')}</div>
+      <label for="hist" style="font-size:20px;font-weight:700">Alguna cosa més? (opcional)</label><textarea id="hist" rows="2" style="font:inherit;font-size:20px;border:3px solid #d8d5d0;border-radius:16px;padding:10px">${esc(S.hist)}</textarea>
+      <button class="big" data-a="e:r3">Continuar</button>`;
+  } else if (e === 'r3') {
+    h = eTop('Pas 3 de 4 · Medicació') + `<div class="plist">${S.meds.map(m => `<div class="pi"><div><div class="t">${esc(m.n)} ${esc(m.d)}</div><div class="d">${esc(m.p)}</div></div></div>`).join('')}</div>
+      ${S.meds.length < 2 ? `<button class="big alt" data-a="addmed">Afegir: Metformina 850 mg</button>` : ''}<button class="big" data-a="e:r4">Continuar</button>`;
+  } else if (e === 'r4') {
+    h = eTop('Pas 4 de 4 · Videotrucada amb la metgessa') + `<p>Tria el dia que et vagi bé:</p>${SLOTS.map((s,i) => `<button class="big alt" data-a="slot:${i}">${s}</button>`).join('')}`;
+  } else if (e === 'qui') {
+    if (S.reg !== 'active') h = eTop('Qui em cuida') + `<p>Encara no tens el seguiment de salut actiu. Ara mateix ningú veu les dades del teu rellotge.</p>`;
+    else h = eTop('Qui em cuida') + `<p style="font-size:19px">Segueixen la teva salut: <b>Dra. Laia Puig</b>${S.contacts.fam?' i <b>Antonio</b>':''}, ${esc(S.since)}.</p>
+      <div class="plist">${S.params.filter(p => p.mon).map(p => `<div class="pi"><div><div class="t">${p.n}</div><div class="d">${p.on ? 'Actiu' : 'Desactivat'}</div></div><button class="${p.on?'':'on'}" data-a="${p.on?'askoff':'turnon'}:${p.id}">${p.on?'Desactivar':'Tornar a activar'}</button></div>`).join('')}</div>
+      <button class="big dark" data-a="askoff:all">Desactivar tot el seguiment</button>`;
+  }
+  if (S.confirm) {
+    const tx = S.confirm === 'all' ? 'tot el seguiment de salut' : 'la ' + P(S.confirm).n.toLowerCase();
+    h += `<div class="dlg" role="dialog" aria-modal="true" aria-label="Confirmar"><div><p style="font-size:24px;font-weight:800">Segur que vols desactivar ${tx}?</p><p>Ningú en rebrà avisos, encara que el valor sigui perillós. Ho pots tornar a activar quan vulguis.</p><button class="big" data-a="offyes">Sí, desactivar</button><button class="big alt" data-a="offno">No, deixar-ho com està</button></div></div>`;
+  }
+  $('eld').innerHTML = `<div class="e">${h}</div>`;
+}
+
+/* ---------- mòbil ---------- */
+function renderF(){
+  let h = `<div class="fh"><span>SeniorLife</span><span style="font-weight:600;color:#5b5d66">${now()}</span></div>
+    <div class="ftabs" role="tablist"><button role="tab" aria-selected="${S.fam==='mare'}" data-a="f:mare">La mare</button><button role="tab" aria-selected="${S.fam==='xat'}" data-a="f:xat">Xat</button></div>`;
+  if (S.fam === 'mare') {
+    if (S.reg === 'active') h += `<div class="fv">${S.params.filter(p => p.mon).map(p => p.on ? `<div class="${bad(p)?'bad':''}"><span>${p.n}</span><b>${fmt(p)} ${p.u}</b></div>` : `<div class="off"><span>${p.n}</span><b>Desactivat per la Rosa</b></div>`).join('')}</div>`;
+    else h += `<p class="nt">La Rosa encara no té el seguiment de salut actiu.${S.reg==='pending' ? ' Té una cita amb la Dra. Puig: '+esc(S.cita)+'.' : ''}</p>`;
+    h += `<b style="font-size:15px">Avisos</b>` + (S.famN.length ? S.famN.slice(0,6).map(n => `<div class="nt ${n.k||''}">${n.t}${n.small?`<small>${n.small}</small>`:''}<small>${n.h}</small></div>`).join('') : `<p class="nt">Cap avís de moment.</p>`);
+  } else {
+    h += `<div class="fchat">${S.msgs.map(m => `<p class="bub ${m.me?'yo':'me'}">${esc(m.t)}</p>`).join('')}</div><button class="fsend" data-a="fsend">Enviar: «Passo a veure't diumenge»</button>`;
+  }
+  if (S.call && S.call.st === 'ring') h += `<div class="ring"><div class="av" style="background:var(--coral)">R</div><p style="font-size:22px;font-weight:800;margin:0">La Rosa et truca</p><p style="margin:0">Videotrucada</p><div class="btns"><button class="acc" data-a="accept">Acceptar</button><button class="rej" data-a="hang">Rebutjar</button></div></div>`;
+  if (S.call && S.call.st === 'on') h += `<div class="ring"><div class="av" style="background:var(--coral)">R</div><p style="font-size:22px;font-weight:800;margin:0">En trucada amb la Rosa</p><p id="ftime" style="margin:0">${ctime()}</p><button class="rej" data-a="hang">Penjar</button></div>`;
+  $('fam').innerHTML = `<div class="f">${h}</div>`;
+}
+
+/* ---------- web metge ---------- */
+function renderD(){
+  let h = `<div class="dh"><span>SeniorLife Professional</span><span>Dra. Laia Puig</span></div>`;
+  if (S.reg === 'none') h += `<div class="dc"><h4>Registres pendents</h4><p class="dnote">Cap registre pendent. Quan la Rosa triï una data, apareixerà aquí.</p></div>`;
+  else if (S.reg === 'pending' && S.doc !== 'rev') h += `<div class="dc"><h4>Registres pendents</h4><p><b>Rosa Vidal</b>, 78 anys · <span class="tag">${esc(S.cita)}</span></p><button class="db" data-a="d:rev">Iniciar la videotrucada de revisió</button></div>`;
+  else if (S.doc === 'rev') {
+    h += `<div class="dc"><h4>Revisió del registre · Rosa Vidal (en videotrucada)</h4>
+      <p style="margin:0 0 6px"><b>Malalties:</b> ${S.mal.length ? S.mal.map(esc).join(', ') : 'cap'}${S.hist ? ' · <b>Altres:</b> '+esc(S.hist) : ''}</p>
+      ${S.needInfo ? '<p class="dnote">Afegit durant la videotrucada: pren ibuprofèn de tant en tant per l\'artrosi.</p>' : ''}
+      <table class="dtab"><tr><th>Medicament</th><th>Dosi</th><th>Pauta</th></tr>${S.meds.map(m => `<tr><td>${esc(m.n)}</td><td>${esc(m.d)}</td><td>${esc(m.p)}</td></tr>`).join('')}</table>
+      <div class="dacts" style="margin-top:10px"><button class="db sec" data-a="needinfo" ${S.needInfo?'disabled':''}>Falta informació: preguntar i afegir</button><button class="db sec" data-a="poso" ${S.posoChanged?'disabled':''}>Modificar posologia</button></div></div>
+      <div class="dc"><h4>Paràmetres a monitoritzar i llindars</h4><div style="overflow-x:auto"><table class="dtab"><tr><th></th><th>Constant</th><th>Mínim</th><th>Màxim</th></tr>
+      ${S.params.map(p => `<tr><td><input type="checkbox" id="mon-${p.id}" data-a="mon:${p.id}" ${p.mon?'checked':''} aria-label="Monitoritzar ${p.n}"></td><td>${p.n}</td><td>${p.free?'—':`<input type="number" id="min-${p.id}" data-k="min:${p.id}" value="${p.min}" step="0.1" aria-label="Mínim ${p.n}">`}</td><td>${p.free?'—':`<input type="number" id="max-${p.id}" data-k="max:${p.id}" value="${p.max}" step="0.1" aria-label="Màxim ${p.n}">`}</td></tr>`).join('')}</table></div>
+      <h4 style="margin-top:10px">A qui s'avisa</h4>
+      <label style="display:block"><input type="checkbox" id="c-fam" data-a="ct:fam" ${S.contacts.fam?'checked':''}> Antonio (fill), per a alertes de risc mitjà i alt</label>
+      <label style="display:block"><input type="checkbox" id="c-urg" data-a="ct:urg" ${S.contacts.urg?'checked':''}> Serveis d'emergència, per a alertes crítiques</label></div>
+      <button class="db go" data-a="validate">Validar el perfil mèdic i activar les alertes</button>`;
+  } else {
+    h += `<div class="dc"><h4>Rosa Vidal · perfil actiu</h4><div style="overflow-x:auto"><table class="dtab"><tr><th>Constant</th><th>Valor</th><th>Llindar</th><th>Estat</th></tr>
+      ${S.params.filter(p => p.mon).map(p => `<tr><td>${p.n}</td><td>${p.on ? fmt(p)+' '+p.u : '—'}</td><td>${p.free?'—':String(p.min).replace('.',',')+'–'+String(p.max).replace('.',',')}</td><td>${!p.on?'<span class="tag">Desactivat per la pacient</span>':bad(p)?'<span class="tag r">Fora de llindar</span>':'<span class="tag">Normal</span>'}</td></tr>`).join('')}</table></div></div>
+      <div class="dc"><h4>Avisos</h4>${S.docN.length ? S.docN.slice(0,6).map(n => `<p class="nt ${n.k||''}" style="margin:0 0 6px">${n.t}${n.small?`<small>${n.small}</small>`:''}<small>${n.h}</small></p>`).join('') : '<p class="dnote">Cap avís.</p>'}</div>`;
+  }
+  $('doc').innerHTML = `<div class="d">${h}</div>`;
+}
+
+function renderLog(){
+  $('log').innerHTML = S.log.length ? S.log.map(l => `<li><span class="cu">${l.cu}</span><span>${l.t} <span style="color:#8a8986">· ${l.h}</span></span></li>`).join('') : '<li class="empty">Encara no ha passat res. Segueix el guió de dalt.</li>';
+  const act = S.reg === 'active';
+  document.querySelectorAll('#sim button').forEach(b => b.disabled = !act);
+  $('simnote').textContent = act ? 'Envia una mesura com si vingués del rellotge de la Rosa.' : 'Primer cal activar el perfil mèdic de la Rosa (pas 2 del guió).';
+}
+function render(){ renderE(); renderF(); renderD(); renderLog(); }
+
+/* ---------- trucada ---------- */
+let tick = null;
+function ctime(){ if (!S.call || !S.call.t0) return '00:00'; const s = Math.floor((Date.now()-S.call.t0)/1000); return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0'); }
+function startTick(){ clearInterval(tick); tick = setInterval(() => { const a = $('ctime'), b = $('ftime'); if (a) a.textContent = 'En trucada · '+ctime(); if (b) b.textContent = ctime(); }, 1000); }
+
+/* ---------- CU14: arriba una mesura ---------- */
+function measure(id, v){
+  const p = P(id);
+  if (!p.mon) { log('CU14 · 2a', `Mesura de ${p.n.toLowerCase()} descartada: la metgessa no la va configurar.`); return; }
+  if (!p.on) { log('CU14 · 2a', `Mesura de ${v} ${p.u} descartada: la Rosa ha desactivat la ${p.n.toLowerCase()} (CU09). No s'avisa ningú.`); return; }
+  p.v = v;
+  log('CU14 · 1', `El rellotge envia ${p.n.toLowerCase()}: ${String(v).replace('.',',')} ${p.u}.`);
+  log('CU14 · 2', `Es compara amb el llindar ${String(p.min).replace('.',',')}–${String(p.max).replace('.',',')} ${p.u}.`);
+  if (!bad(p)) { S.alert = null; log('CU14 · 3a', 'La mesura és dins dels llindars: només es registra.'); return; }
+  const crit = (id === 'fc' && v >= 150) || (id === 'ox' && v < 85);
+  const risc = crit ? 'alt' : (id === 'ox' ? 'alt' : 'mitjà');
+  log('CU14 · 3', `Mesura fora de llindars. Nivell de risc: ${risc}.`);
+  if (crit && S.contacts.urg) {
+    log('CU14 · 3b', 'Alerta crítica: trucada automàtica als serveis d\'emergència amb el codi d\'història clínica HC-0482 i petició d\'ambulància.');
+    famNote('<b>Alerta crítica.</b> Hem avisat els serveis d\'emergència: una ambulància va cap a casa de la Rosa.', 'cr', 'Si pots, truca-la o ves-hi. No pengis si et truquen del 112.');
+  }
+  docNote(`<b>Alerta de risc ${risc}:</b> ${p.n.toLowerCase()} ${String(v).replace('.',',')} ${p.u} (llindar ${p.min}–${p.max}).`, crit ? 'cr' : 'al', 'Clau d\'accés temporal a les dades de la pacient, vàlida 24 hores.');
+  log('CU14 · 4', 'Trucada automàtica a la Dra. Puig amb un missatge descriptiu i una clau d\'accés de 24 hores.');
+  if (S.contacts.fam) {
+    if (!crit) famNote(`<b>Alerta:</b> la ${p.n.toLowerCase()} de la Rosa és ${String(v).replace('.',',')} ${p.u}.`, 'al', 'Instruccions: truca-la i pregunta-li com es troba. Si està marejada, digues-li que s\'assegui.');
+    log('CU14 · 5', 'Trucada automàtica a l\'Antonio i missatge amb instruccions.');
+  }
+  S.alert = { who: crit ? 'els serveis d\'emergència, la Dra. Puig i l\'Antonio' : 'la Dra. Puig' + (S.contacts.fam ? ' i l\'Antonio' : ''), what: `la teva ${p.n.toLowerCase()} no està bé` };
+  log('CU14 · 6–7', 'S\'avisa la Rosa de qui ha rebut l\'alerta i l\'alerta queda registrada.');
+}
+
+/* ---------- accions ---------- */
+function act(a){
+  const [k, v] = [a.slice(0, a.indexOf(':') < 0 ? a.length : a.indexOf(':')), a.includes(':') ? a.slice(a.indexOf(':')+1) : ''];
+  const hist = $('hist'); if (hist) S.hist = hist.value;
+  if (k === 'e') { S.eld = v; if (v === 'home') S.confirm = null; }
+  else if (k === 'f') S.fam = v;
+  else if (k === 'call') { S.call = {st:'ring'}; S.eld = 'call'; log('CU01', 'La Rosa truca a l\'Antonio. El seu mòbil sona.'); }
+  else if (k === 'accept') { S.call = {st:'on', t0:Date.now()}; startTick(); log('CU01', 'L\'Antonio accepta: videotrucada en curs.'); }
+  else if (k === 'hang') { if (S.call) log('CU01', S.call.st === 'on' ? 'Videotrucada acabada ('+ctime()+').' : 'Trucada no contestada.'); S.call = null; clearInterval(tick); S.eld = 'home'; }
+  else if (k === 'send') { S.msgs.push({me:true,t:v}); log('CU02', `La Rosa envia un missatge amb un sol toc: «${v}»`); }
+  else if (k === 'fsend') { S.msgs.push({me:false,t:'Passo a veure\'t diumenge!'}); log('CU02', 'L\'Antonio respon al xat.'); }
+  else if (k === 'consent') { S.eld = 'r2'; log('CU05 · 1–2', 'La Rosa demana activar la secció mèdica i dona el consentiment explícit.'); }
+  else if (k === 'noconsent') { S.eld = 'home'; log('CU05 · 2a', 'La Rosa no dona el consentiment: la secció mèdica no s\'activa.'); }
+  else if (k === 'mal') { S.mal = S.mal.includes(v) ? S.mal.filter(x => x !== v) : [...S.mal, v]; }
+  else if (k === 'addmed') { S.meds.push({n:'Metformina',d:'850 mg',p:'1 amb el sopar'}); }
+  else if (k === 'slot') { S.cita = SLOTS[+v]; S.reg = 'pending'; S.eld = 'salut'; log('CU05 · 3–8', `Formulari i medicació desats. Cita de revisió: ${S.cita}. Es confirma a la Rosa i a la Dra. Puig.`); famNote(`La Rosa ha demanat el seguiment de salut. Cita amb la Dra. Puig: ${esc(S.cita)}.`); }
+  else if (k === 'd') { S.doc = v; log('CU05 · 9–10', 'La Dra. Puig inicia la videotrucada i revisa el formulari i la medicació.'); }
+  else if (k === 'needinfo') { S.needInfo = true; log('CU05 · 10a', 'Faltava informació: la metgessa pregunta i afegeix les dades noves.'); }
+  else if (k === 'poso') { S.meds[0].d = '5 mg'; S.posoChanged = true; log('CU05 · 10b', 'La metgessa canvia la posologia (Enalapril de 10 a 5 mg) i valida les alertes de medicació.'); }
+  else if (k === 'mon') { const p = P(v); p.mon = !p.mon; }
+  else if (k === 'ct') { S.contacts[v] = !S.contacts[v]; }
+  else if (k === 'validate') {
+    S.reg = 'active'; S.doc = 'actiu'; S.since = 'des d\'avui';
+    const n = S.params.filter(p => p.mon).length;
+    log('CU05 · 11', `La metgessa configura ${n} paràmetres, els llindars i a qui s'avisa.`);
+    log('CU05 · 12–13', 'Perfil mèdic validat: el sistema el dona d\'alta i activa les alertes de monitoratge.');
+    famNote('La Dra. Puig ha activat el seguiment de salut de la Rosa. Ja pots veure les seves dades.');
+  }
+  else if (k === 'askoff') { S.confirm = v; log('CU09 · 1–4', 'La Rosa veu qui la segueix (inclou CU10) i tria què vol desactivar. El sistema li demana confirmació.'); }
+  else if (k === 'offno') { S.confirm = null; log('CU09 · 5a', 'La Rosa no confirma: el paràmetre continua actiu.'); }
+  else if (k === 'offyes') {
+    const all = S.confirm === 'all';
+    S.params.forEach(p => { if (all || p.id === S.confirm) p.on = false; });
+    const what = all ? 'tot el seguiment de salut' : 'la ' + P(S.confirm).n.toLowerCase();
+    S.confirm = null; S.alert = null;
+    log(all ? 'CU09 · 3a, 6' : 'CU09 · 6', `Es deixa de monitoritzar ${what} i se'n desactiven les alertes.`);
+    log('CU09 · 7', 'S\'avisa la Dra. Puig i l\'Antonio de la desactivació.');
+    famNote(`La Rosa ha desactivat ${what}.`); docNote(`La pacient ha desactivat ${what}.`);
+  }
+  else if (k === 'turnon') { P(v).on = true; log('CU09', `La Rosa torna a activar la ${P(v).n.toLowerCase()}.`); famNote(`La Rosa ha tornat a activar la ${P(v).n.toLowerCase()}.`); docNote(`La pacient ha tornat a activar la ${P(v).n.toLowerCase()}.`); }
+  render();
+}
+
+document.addEventListener('click', ev => {
+  const b = ev.target.closest('[data-a]'); if (b) { act(b.dataset.a); return; }
+  const m = ev.target.closest('[data-m]'); if (m && !m.disabled) { const [id, v] = m.dataset.m.split(':'); measure(id, +v); render(); }
+});
+document.addEventListener('change', ev => {
+  const k = ev.target.dataset.k; if (!k) return;
+  const [w, id] = k.split(':'); const x = parseFloat(ev.target.value); if (!isNaN(x)) P(id)[w] = x;
+});
+$('reset').addEventListener('click', () => { clearInterval(tick); S = fresh(); render(); });
+
+const start = d => { if (d && d.S) { S = d.S; if (S.call && S.call.st === 'on') startTick(); } render(); };
+window.claude?.hot?.snapshot?.(() => ({S}));
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>
