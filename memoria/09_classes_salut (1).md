@@ -6,7 +6,7 @@ Hem pres aquestes decisions:
 
 - **Cada constant vital és d'un sol usuari.** El metge configura els llindars i les alertes de cada pacient (CU05), i l'alerta als serveis d'urgència porta el codi de la història clínica de l'usuari. Per això el nom de la constant és únic dins de cada usuari, i no a tot el sistema.
 - **Alerta és una classe abstracta** amb tres subclasses, una per tipus d'alerta. La generalització és completa i disjunta: tota alerta és d'un dels tres tipus i només d'un.
-- **La mesura guarda la data i l'hora.** Com que el tipus Data de la pregunta 8 no té hora, hem afegit el tipus DataHora, que el reutilitza.
+- **La mesura i l'alerta guarden la data i l'hora.** A l'alerta li cal per distingir-ne dues del mateix telèfon i la mateixa constant. Com que el tipus Data de la pregunta 8 no té hora, hem afegit el tipus DataHora, que el reutilitza.
 
 ![Diagrama de classes: salut i dispositius IoT](diagrames/CD_salut_iot.png)
 
@@ -20,7 +20,7 @@ Hem pres aquestes decisions:
 | DispositiuIoT | numSerie |
 | Mesura | DispositiuIoT + ConstantVital + dataHora |
 | Llindar | ConstantVital + nom |
-| Alerta | ConstantVital + telefonContacte |
+| Alerta | ConstantVital + dataHora + telefonContacte |
 
 ### Restriccions d'integritat textuals
 
