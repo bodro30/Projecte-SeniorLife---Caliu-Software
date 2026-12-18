@@ -8,7 +8,7 @@ Hem pres aquestes decisions:
 - **Alerta és una classe abstracta** amb tres subclasses, una per tipus d'alerta. La generalització és completa i disjunta: tota alerta és d'un dels tres tipus i només d'un.
 - **La mesura i l'alerta guarden la data i l'hora.** A l'alerta li cal per distingir-ne dues del mateix telèfon i la mateixa constant. Com que el tipus Data de la pregunta 8 no té hora, hem afegit el tipus DataHora, que el reutilitza.
 
-![Diagrama de classes: salut i dispositius IoT](diagrames/CD_salut_iot.png)
+![Diagrama de classes: salut i dispositius IoT](../diagrames/png/CD_salut_iot.png)
 
 *Figura 10. Diagrama de classes de salut i dispositius IoT*
 

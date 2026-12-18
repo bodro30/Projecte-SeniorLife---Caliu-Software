@@ -11,7 +11,7 @@ Hem pres aquestes decisions:
 - **El nombre de persones de la xarxa és un atribut derivat** (`/numPersones`). Es podria calcular cada vegada, però la Carla el vol guardar directament.
 - **Les dates segueixen el format que demana l'Alejandra:** dia i any enters, mes amb les tres primeres lletres (l'enumeració Mes) i zona horària.
 
-![Diagrama de classes: xarxa social](diagrames/CD_xarxa_social.png)
+![Diagrama de classes: xarxa social](../diagrames/png/CD_xarxa_social.png)
 
 *Figura 9. Diagrama de classes de la xarxa social*
 

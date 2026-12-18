@@ -164,19 +164,19 @@ Per simplificar els diagrames hem fet servir la **generalització d'actors**. Qu
 - **Personal mèdic:** el metge i l'infermer participen en el registre mèdic i consulten les constants, però només el metge pot modificar la posologia.
 - **Receptor d'alertes:** el personal mèdic, el familiar (cuidador) i els serveis d'emergència poden rebre una alerta de salut.
 
-![Diagrama de casos d'ús: xarxa social](diagrames/UCD1_xarxa_social.png)
+![Diagrama de casos d'ús: xarxa social](../diagrames/png/UCD1_xarxa_social.png)
 
 *Figura 1. Xarxa social*
 
-![Diagrama de casos d'ús: registre mèdic i medicació](diagrames/UCD2_registre_medic.png)
+![Diagrama de casos d'ús: registre mèdic i medicació](../diagrames/png/UCD2_registre_medic.png)
 
 *Figura 2. Registre mèdic i medicació*
 
-![Diagrama de casos d'ús: monitoratge i alertes](diagrames/UCD3_monitoratge_alertes.png)
+![Diagrama de casos d'ús: monitoratge i alertes](../diagrames/png/UCD3_monitoratge_alertes.png)
 
 *Figura 3. Monitoratge i alertes*
 
-Els fitxers editables (`.drawio`) són a la carpeta `diagrames/`.
+Els fitxers editables (`.drawio`) són a la carpeta `diagrames/drawio/`.
 
 ### CU05. Completar el registre mèdic
 

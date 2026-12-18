@@ -1,6 +1,6 @@
 # 5. Diagrames de casos d'ús i DCUS
 
-![Diagrama de casos d'ús](05_dcus.png)
+![Diagrama de casos d'ús](../diagrames/png/05_dcus.png)
 
 ## CU05 – Completar el registre mèdic
 
