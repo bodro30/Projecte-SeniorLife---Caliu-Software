@@ -15,6 +15,7 @@ Projecte final d'Enginyeria del Programari (UAB 2026-2027).
 │   └── png/                 Imatges que fa servir la memòria
 └── scrum/                   Actes de les reunions (kick-off, plannings, review i retrospectiva)
 ```
+https://trello.com/b/SpL9PBQo/seniorlife-caliu-software
 
 ## Memòria
 
