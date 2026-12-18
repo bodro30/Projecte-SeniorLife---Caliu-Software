@@ -1,6 +1,12 @@
 # 5. Diagrames de casos d'ús i DCUS
 
-![Diagrama de casos d'ús](../diagrames/png/05_dcus.png)
+Hem dividit el sistema en tres diagrames de casos d'ús i hem fet servir la generalització d'actors (actors abstractes en cursiva) per agrupar els actors que comparteixen casos d'ús.
+
+![Diagrama de casos d'ús: xarxa social](../diagrames/png/UCD1_xarxa_social.png)
+
+![Diagrama de casos d'ús: registre mèdic i medicació](../diagrames/png/UCD2_registre_medic.png)
+
+![Diagrama de casos d'ús: monitoratge i alertes](../diagrames/png/UCD3_monitoratge_alertes.png)
 
 ## CU05 – Completar el registre mèdic
 
