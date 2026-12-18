@@ -18,10 +18,15 @@ Projecte final d'Enginyeria del Programari (UAB 2026-2027).
 
 ## Memòria
 
+**Memòria completa (P1 a P9):** [memoria/README.md](memoria/README.md) · Versió en PDF: [Memoria_SeniorLife_v2.0.pdf](memoria/Memoria_SeniorLife_v2.0.pdf)
+
 | Pregunta | Fitxer |
 |---|---|
+| P1 i P2. Requisits no funcionals i funcionals | [Preguntes1_Preguntes2.pdf](memoria/entrega1/Preguntes1_Preguntes2.pdf) |
+| P3. Conflictes i dependències entre requisits | [seniorlife-3a-3b.md](memoria/entrega1/seniorlife-3a-3b.md) |
 | P4. Llista de casos d'ús | [04_casos_us.md](memoria/04_casos_us.md) |
 | P5. Diagrames de casos d'ús i DCUS | [05_dcus.md](memoria/05_dcus.md) |
+| P6a. CU05 (activitat) | [06a_CU05.md](memoria/06a_CU05.md) |
 | P6b i P7a. CU14 (activitat i seqüència) | [06b_07a_CU14.md](memoria/06b_07a_CU14.md) |
 | P7b. CU09 i CU10 (seqüència) | [07b_CU09.md](memoria/07b_CU09.md) |
 | P8. Diagrama de classes de la xarxa social | [08_classes_xarxa_social.md](memoria/08_classes_xarxa_social.md) |
@@ -32,6 +37,7 @@ Projecte final d'Enginyeria del Programari (UAB 2026-2027).
 | Diagrama | Editable | Imatge |
 |---|---|---|
 | Casos d'ús (general) | [05_dcus.drawio](diagrames/drawio/05_dcus.drawio) | [05_dcus.png](diagrames/png/05_dcus.png) |
+| Casos d'ús: xarxa social | [UCD1_xarxa_social.drawio](diagrames/drawio/UCD1_xarxa_social.drawio) | [UCD1_xarxa_social.png](diagrames/png/UCD1_xarxa_social.png) |
 | Casos d'ús: registre mèdic | [UCD2_registre_medic.drawio](diagrames/drawio/UCD2_registre_medic.drawio) | [UCD2_registre_medic.png](diagrames/png/UCD2_registre_medic.png) |
 | Casos d'ús: monitoratge i alertes | [UCD3_monitoratge_alertes.drawio](diagrames/drawio/UCD3_monitoratge_alertes.drawio) | [UCD3_monitoratge_alertes.png](diagrames/png/UCD3_monitoratge_alertes.png) |
 | Activitat: CU05 registre mèdic | [AD_CU05_registre_medic.drawio](diagrames/drawio/AD_CU05_registre_medic.drawio) | [AD_CU05_registre_medic.png](diagrames/png/AD_CU05_registre_medic.png) |
