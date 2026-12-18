@@ -11,12 +11,12 @@ Presentar al client el que hem fet durant el segon sprint i comprovar si hem com
 
 | Compromís | Estat |
 |---|---|
-| P6 – Diagrames d'activitat (registre mèdic i CU14) | |
-| P7 – Diagrames de seqüència (CU14, CU09 i CU10) | |
-| P8 – Diagrama de classes de la xarxa social | |
-| P9 – Diagrama de classes de salut i IoT | |
-| P10 – Wireframes (opcional) | |
-| Memòria final (README, Word v2.0 i PDF) | |
+| P6 – Diagrames d'activitat (registre mèdic i CU14) | ✅ Lliurat |
+| P7 – Diagrames de seqüència (CU14, CU09 i CU10) | ✅ Lliurat |
+| P8 – Diagrama de classes de la xarxa social | ✅ Lliurat |
+| P9 – Diagrama de classes de salut i IoT | ✅ Lliurat |
+| P10 – Wireframes (opcional) | ❌ No lliurat (era opcional; hem prioritzat les preguntes obligatòries) |
+| Memòria final (README, Word v2.0 i PDF) | ✅ Lliurat |
 
 ## Ordre de la demo
 
